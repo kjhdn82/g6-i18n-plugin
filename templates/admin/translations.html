@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}번역 관리{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">
+        <i class="bi bi-book"></i> 번역 관리
+    </h1>
+    
+    {% if request.query_params.get('saved') %}
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> 번역이 저장되었습니다.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">번역 텍스트 관리</h6>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/admin/i18n/translations/update">
+                <div class="table-responsive">
+                    <table class="table table-bordered table-sm">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 150px;">키</th>
+                                {% for lang in languages %}
+                                <th>{{ lang.flag }} {{ lang.name }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for key, trans in translations.items() %}
+                            <tr>
+                                <td><code>{{ key }}</code></td>
+                                {% for lang in languages %}
+                                <td>
+                                    <input type="text" class="form-control form-control-sm" 
+                                           name="tr_{{ key }}_{{ lang.code }}" 
+                                           value="{{ trans.get(lang.code, '') }}" 
+                                           placeholder="{{ lang.name }} 번역">
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="alert alert-info mt-3">
+                    <i class="bi bi-info-circle"></i>
+                    <strong>사용 방법</strong>
+                    <p class="mb-0 small">템플릿에서 <code>{% raw %}{{ _('키') }}{% endraw %}</code> 형식으로 사용하세요.</p>
+                    <p class="mb-0 small">예: <code>{% raw %}{{ _('login') }}{% endraw %}</code> → 로그인 / Login / ログイン</p>
+                </div>
+                
+                <div class="d-flex justify-content-between mt-3">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 모두 저장
+                    </button>
+                    <a href="/admin/i18n/config" class="btn btn-secondary">
+                        <i class="bi bi-gear"></i> 언어 설정
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

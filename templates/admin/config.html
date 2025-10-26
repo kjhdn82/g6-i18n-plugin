@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+
+{% block title %}다국어 설정{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">
+        <i class="bi bi-translate"></i> 다국어 설정
+    </h1>
+    
+    {% if request.query_params.get('saved') %}
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> 언어 설정이 저장되었습니다.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    
+    <div class="card shadow mb-4">
+        <div class="card-header py-3">
+            <h6 class="m-0 font-weight-bold text-primary">언어 설정</h6>
+        </div>
+        <div class="card-body">
+            <form method="post" action="/admin/i18n/config">
+                <div class="mb-4">
+                    <label class="form-label"><strong>기본 언어 선택</strong></label>
+                    {% for lang in supported_languages %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="radio" name="default_language" 
+                               value="{{ lang.code }}" id="default_{{ lang.code }}"
+                               {% if config.default_language == lang.code %}checked{% endif %}>
+                        <label class="form-check-label" for="default_{{ lang.code }}">
+                            {{ lang.flag }} {{ lang.name }} ({{ lang.code }})
+                        </label>
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <hr>
+                
+                <div class="mb-4">
+                    <label class="form-label"><strong>활성화할 언어 선택</strong></label>
+                    {% for lang in supported_languages %}
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="lang_{{ lang.code }}" 
+                               value="{{ lang.code }}" id="enable_{{ lang.code }}"
+                               {% if lang.code in enabled_langs %}checked{% endif %}>
+                        <label class="form-check-label" for="enable_{{ lang.code }}">
+                            {{ lang.flag }} {{ lang.name }}
+                        </label>
+                    </div>
+                    {% endfor %}
+                    <small class="form-text text-muted">체크된 언어만 사용자가 선택할 수 있습니다.</small>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="auto_detect" 
+                               value="true" id="auto_detect" {% if config.auto_detect %}checked{% endif %}>
+                        <label class="form-check-label" for="auto_detect">
+                            <strong>브라우저 언어 자동 감지</strong>
+                        </label>
+                        <div><small class="text-muted">사용자 브라우저의 언어 설정을 자동으로 감지합니다.</small></div>
+                    </div>
+                </div>
+                
+                <div class="mb-3">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" name="show_language_switcher" 
+                               value="true" id="show_switcher" {% if config.show_language_switcher %}checked{% endif %}>
+                        <label class="form-check-label" for="show_switcher">
+                            <strong>언어 전환 UI 표시</strong>
+                        </label>
+                        <div><small class="text-muted">헤더에 언어 전환 드롭다운을 표시합니다.</small></div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="d-flex justify-content-between">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> 설정 저장
+                    </button>
+                    <a href="/admin/i18n/translations" class="btn btn-secondary">
+                        <i class="bi bi-book"></i> 번역 관리
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+
+{% block title %}언어팩 가져오기/내보내기{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="h3 mb-4 text-gray-800">
+        <i class="bi bi-download"></i> 언어팩 가져오기/내보내기
+    </h1>
+    
+    {% if request.query_params.get('imported') %}
+    <div class="alert alert-success alert-dismissible fade show">
+        <i class="bi bi-check-circle"></i> 언어팩을 가져왔습니다.
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    </div>
+    {% endif %}
+    
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-primary">
+                        <i class="bi bi-download"></i> 언어팩 내보내기
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p>번역 데이터를 JSON 파일로 내보냅니다.</p>
+                    
+                    <div class="list-group">
+                        {% for lang in languages %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <div>
+                                <strong>{{ lang.flag }} {{ lang.name }}</strong>
+                                <br><small class="text-muted">{{ translation_count.get(lang.code, 0) }}개 번역</small>
+                            </div>
+                            <a href="/admin/i18n/export/{{ lang.code }}" class="btn btn-sm btn-primary">
+                                <i class="bi bi-download"></i> 다운로드
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card shadow mb-4">
+                <div class="card-header py-3">
+                    <h6 class="m-0 font-weight-bold text-success">
+                        <i class="bi bi-upload"></i> 언어팩 가져오기
+                    </h6>
+                </div>
+                <div class="card-body">
+                    <p>기본 번역을 다시 생성합니다.</p>
+                    
+                    <form method="post" action="/admin/i18n/import">
+                        <div class="mb-3">
+                            <label for="language" class="form-label">언어 선택</label>
+                            <select class="form-select" name="language" id="language" required>
+                                {% for lang in languages %}
+                                <option value="{{ lang.code }}">{{ lang.flag }} {{ lang.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <button type="submit" class="btn btn-success w-100">
+                            <i class="bi bi-arrow-clockwise"></i> 기본 번역 재생성
+                        </button>
+                    </form>
+                    
+                    <hr>
+                    
+                    <div class="alert alert-info small mb-0">
+                        <i class="bi bi-info-circle"></i>
+                        <strong>안내</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>내보내기: JSON 파일로 저장</li>
+                            <li>가져오기: 기본 번역 재생성</li>
+                            <li>커스텀 JSON 업로드는 추후 지원</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="text-center">
+        <a href="/admin/i18n/translations" class="btn btn-primary">
+            <i class="bi bi-book"></i> 번역 관리
+        </a>
+        <a href="/admin/i18n/config" class="btn btn-secondary">
+            <i class="bi bi-gear"></i> 언어 설정
+        </a>
+    </div>
+</div>
+{% endblock %}
+

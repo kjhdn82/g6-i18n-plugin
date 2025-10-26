@@ -1,0 +1,13 @@
+from main import app
+from ..plugin_config import module_name, router_prefix
+
+
+def register_user_router():
+    """사용자 라우터 등록"""
+    from .user_router import router
+    app.include_router(
+        router,
+        prefix=router_prefix,
+        tags=[module_name],
+        include_in_schema=False
+    )
